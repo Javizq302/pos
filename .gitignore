@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.env
+*.log
+.DS_Store
+postgres_data/
+backups/*.sql
+
+# IDE
+.vscode/
+.idea/
+
+# Docker
+docker-compose.override.yml

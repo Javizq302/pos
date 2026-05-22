@@ -1,0 +1,222 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  CAJERO
+}
+
+enum AdjustmentType {
+  MERMA
+  ROTURA
+  CONTEO_FISICO
+  VENCIMIENTO
+  OTRO
+}
+
+enum SaleStatus {
+  ACTIVE
+  VOIDED
+}
+
+enum PaymentMethod {
+  EFECTIVO
+  TARJETA
+  TRANSFERENCIA
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  passwordHash String    @map("password_hash")
+  role         Role      @default(CAJERO)
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  sales              Sale[]
+  stockEntries       StockEntry[]
+  stockAdjustments   StockAdjustment[]
+  cashSessions       CashRegisterSession[]
+
+  @@map("users")
+}
+
+model Product {
+  id               Int       @id @default(autoincrement())
+  barcode          String    @unique
+  name             String
+  category         String
+  presentation     String?
+  unitOfMeasure    String    @default("unit") @map("unit_of_measure")
+  price            Decimal   @db.Decimal(10, 2)
+  cost             Decimal   @db.Decimal(10, 2)
+  stock            Int       @default(0)
+  stockMin         Int       @default(0) @map("stock_min")
+  imageUrl         String?   @map("image_url")
+  lotNumber        String?   @map("lot_number")
+  expirationDate   DateTime? @map("expiration_date")
+  sellableByWeight Boolean   @default(false) @map("sellable_by_weight")
+  active           Boolean   @default(true)
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  saleItems        SaleItem[]
+  stockEntryItems  StockEntryItem[]
+  stockAdjustments StockAdjustment[]
+
+  @@map("products")
+}
+
+model Supplier {
+  id    Int     @id @default(autoincrement())
+  name  String
+  phone String?
+  notes String?
+
+  stockEntries StockEntry[]
+
+  @@map("suppliers")
+}
+
+model StockEntry {
+  id         Int      @id @default(autoincrement())
+  supplierId Int?     @map("supplier_id")
+  date       DateTime @default(now())
+  userId     Int      @map("user_id")
+  totalCost  Decimal  @db.Decimal(10, 2)
+  notes      String?
+
+  supplier Supplier? @relation(fields: [supplierId], references: [id])
+  user     User      @relation(fields: [userId], references: [id])
+  items    StockEntryItem[]
+
+  @@map("stock_entries")
+}
+
+model StockEntryItem {
+  id           Int     @id @default(autoincrement())
+  stockEntryId Int     @map("stock_entry_id")
+  productId    Int     @map("product_id")
+  quantity     Int
+  unitCost     Decimal @db.Decimal(10, 2) @map("unit_cost")
+
+  stockEntry StockEntry @relation(fields: [stockEntryId], references: [id])
+  product    Product    @relation(fields: [productId], references: [id])
+
+  @@map("stock_entry_items")
+}
+
+model StockAdjustment {
+  id        Int            @id @default(autoincrement())
+  productId Int            @map("product_id")
+  type      AdjustmentType
+  quantity  Int
+  reason    String?
+  userId    Int            @map("user_id")
+  date      DateTime       @default(now())
+
+  product Product @relation(fields: [productId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@map("stock_adjustments")
+}
+
+model Sale {
+  id        Int        @id @default(autoincrement())
+  date      DateTime   @default(now())
+  userId    Int        @map("user_id")
+  subtotal  Decimal    @db.Decimal(10, 2)
+  discount  Decimal    @default(0) @db.Decimal(10, 2)
+  total     Decimal    @db.Decimal(10, 2)
+  status    SaleStatus @default(ACTIVE)
+  voidedBy  Int?       @map("voided_by")
+  voidedAt  DateTime?  @map("voided_at")
+
+  user     User          @relation(fields: [userId], references: [id])
+  items    SaleItem[]
+  payments SalePayment[]
+
+  @@map("sales")
+}
+
+model SaleItem {
+  id           Int     @id @default(autoincrement())
+  saleId       Int     @map("sale_id")
+  productId    Int     @map("product_id")
+  quantity     Int
+  unitPrice    Decimal @db.Decimal(10, 2) @map("unit_price")
+  lineDiscount Decimal @default(0) @db.Decimal(10, 2) @map("line_discount")
+  subtotal     Decimal @db.Decimal(10, 2)
+
+  sale    Sale    @relation(fields: [saleId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@map("sale_items")
+}
+
+model SalePayment {
+  id     Int           @id @default(autoincrement())
+  saleId Int           @map("sale_id")
+  method PaymentMethod
+  amount Decimal       @db.Decimal(10, 2)
+
+  sale Sale @relation(fields: [saleId], references: [id])
+
+  @@map("sale_payments")
+}
+
+model CashRegisterSession {
+  id            Int       @id @default(autoincrement())
+  userId        Int       @map("user_id")
+  openedAt      DateTime  @default(now()) @map("opened_at")
+  openingAmount Decimal   @db.Decimal(10, 2) @map("opening_amount")
+  closedAt      DateTime? @map("closed_at")
+  expectedCash  Decimal?  @db.Decimal(10, 2) @map("expected_cash")
+  countedCash   Decimal?  @db.Decimal(10, 2) @map("counted_cash")
+  difference    Decimal?  @db.Decimal(10, 2)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("cash_register_sessions")
+}
+
+model Settings {
+  id             Int      @id @default(1)
+  businessName   String   @default("Mi Negocio") @map("business_name")
+  address        String?
+  phone          String?
+  rnc            String?
+  logoUrl        String?  @map("logo_url")
+  primaryColor   String   @default("#1E40AF") @map("primary_color")
+  receiptFooter  String   @default("Gracias por su compra") @map("receipt_footer")
+  currencySymbol String   @default("RD$") @map("currency_symbol")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+
+  // Module flags (controlled by super admin backoffice)
+  modulePos          Boolean @default(true) @map("module_pos")
+  moduleDashboard    Boolean @default(true) @map("module_dashboard")
+  moduleSuppliers    Boolean @default(true) @map("module_suppliers")
+  moduleStockEntries Boolean @default(true) @map("module_stock_entries")
+  moduleAdjustments  Boolean @default(true) @map("module_adjustments")
+  moduleReportSales  Boolean @default(true) @map("module_report_sales")
+  moduleReportInventory Boolean @default(true) @map("module_report_inventory")
+  moduleDirectStockEdit Boolean @default(true) @map("module_direct_stock_edit")
+
+  @@map("settings")
+}
+
+model License {
+  id              Int       @id @default(1)
+  instanceId      String    @unique @map("instance_id")
+  clientName      String    @map("client_name")
+  activatedAt     DateTime  @default(now()) @map("activated_at")
+  expiresAt       DateTime? @map("expires_at")
+  lastValidatedAt DateTime? @map("last_validated_at")
+
+  @@map("license")
+}
