@@ -6,11 +6,16 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 
 @Controller('settings')
-@UseGuards(JwtAuthGuard)
 export class SettingsController {
   constructor(private settingsService: SettingsService) {}
 
+  @Get('public')
+  getPublic() {
+    return this.settingsService.getPublic();
+  }
+
   @Get()
+  @UseGuards(JwtAuthGuard)
   get() {
     return this.settingsService.get();
   }

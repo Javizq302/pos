@@ -59,11 +59,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isAdmin) return;
-    cashRegisterApi.anyOpen().then((session) => {
-      if (session) {
-        setOpenCashInfo({ username: session.user.username, openedAt: session.openedAt });
-      }
-    }).catch(() => {});
+    const check = () => {
+      cashRegisterApi.anyOpen().then((session) => {
+        if (session) {
+          setOpenCashInfo({ username: session.user.username, openedAt: session.openedAt });
+        } else {
+          setOpenCashInfo(null);
+        }
+      }).catch(() => {});
+    };
+    check();
+    const interval = setInterval(check, 15_000);
+    return () => clearInterval(interval);
   }, [isAdmin]);
 
   const handleLogout = () => {

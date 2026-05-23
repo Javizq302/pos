@@ -28,6 +28,7 @@ export interface InventoryItem {
   barcode: string;
   category: string;
   stock: number;
+  stockMin: number;
   cost: number;
   price: number;
 }

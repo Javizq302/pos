@@ -19,14 +19,15 @@ const METHODS: { value: PaymentMethod; label: string }[] = [
 export default function PaymentModal({ total, currency, onConfirm, onClose }: Props) {
   const [method, setMethod] = useState<PaymentMethod>('EFECTIVO');
   const [isMixed, setIsMixed] = useState(false);
-  const [cashAmount, setCashAmount] = useState(total);
+  const [cashAmount, setCashAmount] = useState(total.toString());
   const [payments, setPayments] = useState<SalePayment[]>([]);
 
+  const cashNum = parseFloat(cashAmount) || 0;
   const totalPaid = isMixed
     ? payments.reduce((sum, p) => sum + p.amount, 0)
-    : cashAmount;
+    : cashNum;
   const remaining = total - (isMixed ? totalPaid : 0);
-  const change = method === 'EFECTIVO' && !isMixed ? cashAmount - total : 0;
+  const change = method === 'EFECTIVO' && !isMixed ? cashNum - total : 0;
 
   const addMixedPayment = () => {
     if (remaining <= 0) return;
@@ -44,8 +45,8 @@ export default function PaymentModal({ total, currency, onConfirm, onClose }: Pr
       if (totalPaid < total) return;
       onConfirm(payments);
     } else {
-      if (method === 'EFECTIVO' && cashAmount < total) return;
-      onConfirm([{ method, amount: method === 'EFECTIVO' ? cashAmount : total }]);
+      if (method === 'EFECTIVO' && cashNum < total) return;
+      onConfirm([{ method, amount: method === 'EFECTIVO' ? cashNum : total }]);
     }
   };
 
@@ -105,12 +106,13 @@ export default function PaymentModal({ total, currency, onConfirm, onClose }: Pr
                     min={0}
                     step="0.01"
                     value={cashAmount}
-                    onChange={(e) => setCashAmount(parseFloat(e.target.value) || 0)}
+                    onChange={(e) => setCashAmount(e.target.value)}
+                    onFocus={(e) => e.target.select()}
                     className="w-full border rounded px-3 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-primary"
                     autoFocus
                   />
                 </div>
-                {cashAmount >= total && (
+                {cashNum >= total && (
                   <div className="text-center text-lg font-bold text-green-600 mb-4">
                     Cambio: {currency}{change.toFixed(2)}
                   </div>
@@ -161,16 +163,14 @@ export default function PaymentModal({ total, currency, onConfirm, onClose }: Pr
                   max={remaining}
                   defaultValue={remaining}
                   onChange={(e) => {
-                    const val = parseFloat(e.target.value) || 0;
-                    // Update the last payment amount before it's added
-                    setCashAmount(val);
+                    setCashAmount(e.target.value);
                   }}
                   className="flex-1 border rounded px-2 py-2 text-sm"
                 />
                 <button
                   type="button"
                   onClick={() => {
-                    setPayments([...payments, { method, amount: Math.min(cashAmount || remaining, remaining) }]);
+                    setPayments([...payments, { method, amount: Math.min(cashNum || remaining, remaining) }]);
                   }}
                   className="bg-primary text-white px-3 py-2 rounded text-sm hover:bg-primary-hover transition-colors"
                 >
@@ -189,7 +189,7 @@ export default function PaymentModal({ total, currency, onConfirm, onClose }: Pr
           <button
             type="submit"
             disabled={
-              isMixed ? totalPaid < total : method === 'EFECTIVO' && cashAmount < total
+              isMixed ? totalPaid < total : method === 'EFECTIVO' && cashNum < total
             }
             className="flex-1 bg-primary text-white py-3 rounded font-bold hover:bg-primary-hover disabled:opacity-40 transition-colors"
           >

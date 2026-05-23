@@ -7,11 +7,11 @@ interface Props {
 }
 
 export default function CashRegisterModal({ mode, onConfirm, onClose }: Props) {
-  const [amount, setAmount] = useState(0);
+  const [amount, setAmount] = useState('');
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    onConfirm(amount);
+    onConfirm(parseFloat(amount) || 0);
   };
 
   return (
@@ -34,7 +34,7 @@ export default function CashRegisterModal({ mode, onConfirm, onClose }: Props) {
             min="0"
             step="0.01"
             value={amount}
-            onChange={(e) => setAmount(parseFloat(e.target.value) || 0)}
+            onChange={(e) => setAmount(e.target.value)}
             className="w-full border rounded px-3 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-primary"
             autoFocus
             required

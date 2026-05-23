@@ -206,6 +206,7 @@ model Settings {
   moduleReportSales  Boolean @default(true) @map("module_report_sales")
   moduleReportInventory Boolean @default(true) @map("module_report_inventory")
   moduleDirectStockEdit Boolean @default(true) @map("module_direct_stock_edit")
+  moduleDiscounts       Boolean @default(false) @map("module_discounts")
 
   @@map("settings")
 }

@@ -16,6 +16,7 @@ interface BackofficeSettings {
   moduleReportSales: boolean;
   moduleReportInventory: boolean;
   moduleDirectStockEdit: boolean;
+  moduleDiscounts: boolean;
 }
 
 interface BackofficeUser {
@@ -35,6 +36,7 @@ const MODULE_KEYS = [
   'moduleReportSales',
   'moduleReportInventory',
   'moduleDirectStockEdit',
+  'moduleDiscounts',
 ] as const;
 
 const MODULE_LABELS: Record<(typeof MODULE_KEYS)[number], string> = {
@@ -46,6 +48,7 @@ const MODULE_LABELS: Record<(typeof MODULE_KEYS)[number], string> = {
   moduleReportSales: 'Reporte de ventas',
   moduleReportInventory: 'Inventario valorizado',
   moduleDirectStockEdit: 'Edicion directa de stock en productos',
+  moduleDiscounts: 'Descuentos en ventas',
 };
 
 // --- Tab type ---

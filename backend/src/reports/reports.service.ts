@@ -131,6 +131,7 @@ export class ReportsService {
         barcode: true,
         category: true,
         stock: true,
+        stockMin: true,
         cost: true,
         price: true,
       },

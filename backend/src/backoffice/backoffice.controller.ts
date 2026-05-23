@@ -54,6 +54,7 @@ export class BackofficeController {
       moduleReportSales: settings?.moduleReportSales ?? true,
       moduleReportInventory: settings?.moduleReportInventory ?? true,
       moduleDirectStockEdit: settings?.moduleDirectStockEdit ?? true,
+      moduleDiscounts: settings?.moduleDiscounts ?? false,
     };
   }
 

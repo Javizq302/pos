@@ -18,6 +18,7 @@ interface Settings {
   moduleReportSales: boolean;
   moduleReportInventory: boolean;
   moduleDirectStockEdit: boolean;
+  moduleDiscounts: boolean;
 }
 
 interface SettingsState {

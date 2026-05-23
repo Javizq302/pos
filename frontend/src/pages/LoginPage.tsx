@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import api from '../api/client';
@@ -9,10 +9,17 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [businessName, setBusinessName] = useState('Sistema POS');
   const setAuth = useAuthStore((s) => s.setAuth);
   const token = useAuthStore((s) => s.token);
   const user = useAuthStore((s) => s.user);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    api.get('/settings/public').then(({ data }) => {
+      if (data.businessName) setBusinessName(data.businessName);
+    }).catch(() => {});
+  }, []);
 
   // Already logged in — redirect
   if (token) {
@@ -419,7 +426,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <h1 className="login-title">Sistema POS</h1>
+          <h1 className="login-title">{businessName}</h1>
           <p className="login-subtitle">Ingresa tus credenciales para continuar</p>
 
           {/* Username */}
@@ -494,7 +501,7 @@ export default function LoginPage() {
 
           {/* Footer */}
           <div className="login-footer">
-            <p className="login-footer-text">© 2026 Sistema POS — Licores</p>
+            <p className="login-footer-text">© {new Date().getFullYear()} {businessName}</p>
           </div>
         </form>
       </div>

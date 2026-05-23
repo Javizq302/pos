@@ -14,6 +14,15 @@ export class SettingsService {
     return settings;
   }
 
+  async getPublic() {
+    const settings = await this.get();
+    return {
+      businessName: settings.businessName,
+      logoUrl: settings.logoUrl,
+      primaryColor: settings.primaryColor,
+    };
+  }
+
   async update(dto: UpdateSettingsDto) {
     return this.prisma.settings.upsert({
       where: { id: 1 },

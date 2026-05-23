@@ -47,4 +47,8 @@ export class UpdateModulesDto {
   @IsBoolean()
   @IsOptional()
   moduleDirectStockEdit?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  moduleDiscounts?: boolean;
 }
